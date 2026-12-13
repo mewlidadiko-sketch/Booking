@@ -14,7 +14,10 @@ import { useState } from "react";
 import "react-date-range/dist/styles.css"; // main css file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import { format } from "date-fns";
-const Header = () => {
+import { useNavigate } from "react-router-dom";
+const Header = ({ type }) => {
+  const navigate = useNavigate();
+  const [destination, setDestination] = useState("");
   const [openDate, setOpenDate] = useState(false);
   const [date, setDate] = useState([
     {
@@ -30,13 +33,17 @@ const Header = () => {
     room: 1,
   });
   const handleOption=(name,operation)=>{
-    setOptions(prev=>{return{
-      ...prev,[name]:operation==="i"?options[name]+1:options[name]-1
-    }})
+    setOptions(prev=>({
+      ...prev,
+      [name]: operation === "i" ? prev[name] + 1 : prev[name] - 1
+    }));
   }
+  const handleSearch = () => {
+    navigate("/hotels", { state: { destination, date, options } });
+  };
   return (
     <div className="header">
-      <div className="headerContainer">
+      <div className={type === "list" ? "headerContainer listMode" : "headerContainer"}>
         <div className="headerList">
           <div className="headerListItemactive">
             <FontAwesomeIcon icon={faBed} />
@@ -59,7 +66,8 @@ const Header = () => {
             <span>Airport Taxis</span>
           </div>
         </div>
-        <h1 className="headerTitle"> A lifetime of discounts? It's Genius.</h1>
+      { type !== "list" && 
+        <>  <h1 className="headerTitle"> A lifetime of discounts? It's Genius.</h1>
         <p className="headerDesc">
           Get rewards for your travels unlock instant savings of 10% or more
           with a free account.
@@ -72,6 +80,8 @@ const Header = () => {
               type="text"
               placeholder="Where are you going?"
               className="headerSearchInput"
+              value={destination}
+              onChange={(event) => setDestination(event.target.value)}
             />
           </div>
           <div className="headerSearchItem">
@@ -99,7 +109,7 @@ const Header = () => {
               onClick={() => setOpenOptions(!openOptions)}
             >
               {`${options.adult} adult${options.adult !== 1 ? "s" : ""}, ${options.children} child${options.children !== 1 ? "ren" : ""}, ${options.room} room${options.room !== 1 ? "s" : ""}`}
-              <div className="options">
+             {openOptions &&( < div className="options">
                 <div className="optionItem">
                   <span className="optionText">Adult</span>
                   <div className="optionCounter">
@@ -126,13 +136,13 @@ const Header = () => {
                     <button className="optionCounterButton"onClick={()=>handleOption("room","i")}>+</button>
                   </div>
                 </div>
-              </div>
+              </div>)}
             </span>
           </div>
           <div className="headerSearchItem">
-            <button className="headerBtn">Search</button>
+            <button className="headerBtn" onClick={handleSearch}>Search</button>
           </div>
-        </div>
+        </div></>}
       </div>
     </div>
   );
